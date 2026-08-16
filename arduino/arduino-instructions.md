@@ -33,8 +33,9 @@ The two sensors are:
 2. **Light sensor** — reports whether the light level is above or below a
    threshold you set.
 
-The Arduino reads both sensors, formats the result as JSON like
-`{"moisture":45,"light":100}`, and sends it to the browser over USB.
+The Arduino reads both sensors, formats normalized 0-1 values as JSON like
+`{"moisture":0.45,"light":1.00}`, and sends them to the browser over USB. The
+browser scales those fractions to the 0-100 values shown in the dashboard.
 
 ## Bill of materials
 
@@ -168,16 +169,18 @@ must use 115200, or the messages will look like scrambled characters.
 If everything is working, JSON data appears once per second:
 
 ```json
-{"moisture":45,"light":100}
-{"moisture":46,"light":100}
-{"moisture":45,"light":99}
+{"moisture":0.45,"light":1.00}
+{"moisture":0.46,"light":1.00}
+{"moisture":0.45,"light":0.00}
 ```
 
 The exact numbers will vary a little. That is normal.
 
-- `moisture` is the moisture reading. Before calibration it may be a larger raw
-  value such as 200-400.
-- `light` is either 0 for dark or 100 for light.
+- `moisture` is a normalized fraction from `0.00` (dry) to `1.00` (fully wet).
+- `light` is either `0.00` for dark or `1.00` for light.
+
+Raw moisture readings such as 200-400 appear only after you enter calibration
+mode. The dashboard scales normal-mode fractions to percentages.
 
 If you see scrambled characters, the baud rate is wrong. Check the dropdown
 again and set it to **115200**.
@@ -210,7 +213,7 @@ another. Calibration makes the readings meaningful for your exact setup.
    You will see output like:
 
    ```text
-   Raw: 398 | Calibrating... (type 'calibrate' again to exit)
+   {"raw":398}
    ```
 
 2. Hold the probe in open air without touching the metal prongs.
@@ -236,10 +239,11 @@ another. Calibration makes the readings meaningful for your exact setup.
 
 6. Type `calibrate` in Serial Monitor again to exit calibration mode.
 
-You will know calibration worked when readings are high in air and low in water,
-then after re-uploading, the JSON output shows about `{"moisture":0,...}` in air
-and about `{"moisture":100,...}` when fully wet. The percentage should move
-smoothly as you move the probe between dry and wet states.
+You will know calibration worked when raw readings are high in air and low in
+water, then after re-uploading, the JSON output shows about
+`{"moisture":0.00,...}` in air and about `{"moisture":1.00,...}` when fully wet.
+The browser percentage should move smoothly as you move the probe between dry
+and wet states.
 
 ## Set the light threshold
 
@@ -249,21 +253,22 @@ You want it to switch cleanly between light and dark for your plant's location.
 1. Keep Serial Monitor open and watch the JSON:
 
    ```json
-   {"moisture":45,"light":100}
-   {"moisture":45,"light":0}
+   {"moisture":0.45,"light":1.00}
+   {"moisture":0.45,"light":0.00}
    ```
 
 2. Point the sensor at the light source above your plant. The `light` value
-   should read `100`.
+   should read `1.00`.
 
 3. Slowly turn the blue potentiometer screw while watching both the Serial
    Monitor and the green LED on the sensor.
 
    Adjust it until the LED flips on and off when you cover and uncover the
-   sensor with your hand. The JSON output should toggle between `0` and `100`.
+   sensor with your hand. The JSON output should toggle between `0.00` and
+   `1.00`.
 
-You will know it is set well when the sensor reads `100` with the light on,
-`0` in darkness, and the green LED changes at the moment you expect.
+You will know it is set well when the sensor reads `1.00` with the light on,
+`0.00` in darkness, and the green LED changes at the moment you expect.
 
 ---
 
@@ -331,13 +336,13 @@ from Serial Monitor.
 
 - **Baud rate:** 115200 bits per second
 - **Output format:** one JSON object per line, once per second by default
-- **Example:** `{"moisture":42,"light":1}` where the browser scales 0-1 values
-  to 0-100%
+- **Example:** `{"moisture":0.42,"light":1.00}` where the browser scales 0-1
+  values to 0-100%
 - **Commands:**
   - `calibrate` — toggle calibration mode and print raw ADC readings
   - `interval <ms>` — change the output interval, for example `interval 500`
   - `read` — print one sensor reading immediately
-  - `status` — print firmware version and current settings
+  - `status` — print the current serial interval and calibration values
 
 ---
 
