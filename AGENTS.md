@@ -206,7 +206,7 @@ the user through it step by step instead of telling them to read the whole file.
    Success: JSON appears about once per second, for example:
 
    ```json
-   {"moisture":45,"light":100}
+   {"moisture":0.45,"light":1.00}
    ```
 
 7. Calibrate soil moisture using the `calibrate` command and the instructions
